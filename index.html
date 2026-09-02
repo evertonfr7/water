@@ -1,350 +1,601 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Hidratação — Cronograma</title>
-<style>
-  :root{
-    --bg:#0f1724; --card:#111827; --muted:#94a3b8; --accent:#06b6d4; --ok:#10b981;
-    --glass: rgba(255,255,255,0.03);
-  }
-  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
-  body{margin:0;background:linear-gradient(180deg,var(--bg), #071023);color:#e6eef6;padding:20px;min-height:100vh;}
-  header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:20px}
-  h1{font-size:20px;margin:0}
-  .meta{color:var(--muted);font-size:13px}
-  .card{background:var(--card);padding:16px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
-  .top{display:flex;gap:16px;align-items:center}
-  .stat{padding:12px;border-radius:8px;background:var(--glass);min-width:140px;text-align:center}
-  .stat .big{font-size:20px;font-weight:700}
-  .controls{display:flex;gap:8px;align-items:center;margin-left:auto}
-  select, button{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
-  button.primary{background:var(--accent);border:0;color:#052026;font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
-  .hour{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));padding:10px;border-radius:8px;display:flex;align-items:center;gap:10px}
-  .hour .time{width:56px;font-weight:700}
-  .hour .qty{color:var(--muted);font-size:13px}
-  .hour input[type="checkbox"]{transform:scale(1.2)}
-  footer{margin-top:18px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center}
-  .small{font-size:13px;color:var(--muted)}
-  .danger{background:#7f1d1d}
-  @media (max-width:760px){
-    .grid{grid-template-columns:repeat(2,1fr)}
-    header{flex-direction:column;align-items:flex-start;gap:12px}
-    .controls{margin-left:0}
-  }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Hidratação — Cronograma</h1>
-      <div class="meta">Fortaleza • Você: 58kg • Acorda 10h — Dorme 1h</div>
+<title>Hidro 15</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#E9EEF2;
+  --surface:#FFFFFF;
+  --surface-2:#F2F7F9;
+  --ink:#0E1B26;
+  --muted:#5D7386;
+  --line:#CFDBE3;
+  --line-soft:#E2EAEF;
+  --accent:#0A7EA4;
+  --accent-2:#5FC7DE;
+  --accent-ink:#065A76;
+  --warn:#A9611A;
+  --warn-bg:#FBF0E2;
+  --good:#1B7F58;
+  --good-bg:#E5F3EC;
+  --shadow:0 1px 2px rgba(14,27,38,.05), 0 10px 30px -18px rgba(14,27,38,.45);
+  --glass:rgba(10,126,164,.07);
+  --check:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1219;
+    --surface:#101B24;
+    --surface-2:#16232D;
+    --ink:#DCE9F0;
+    --muted:#8CA3B4;
+    --line:#22323F;
+    --line-soft:#1A2934;
+    --accent:#38BCDD;
+    --accent-2:#7FE0F0;
+    --accent-ink:#9FE8F7;
+    --warn:#E0A253;
+    --warn-bg:#2B2114;
+    --good:#4FC08D;
+    --good-bg:#12281F;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -20px rgba(0,0,0,.9);
+    --glass:rgba(56,188,221,.09);
+    --check:#08161C;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1219;
+  --surface:#101B24;
+  --surface-2:#16232D;
+  --ink:#DCE9F0;
+  --muted:#8CA3B4;
+  --line:#22323F;
+  --line-soft:#1A2934;
+  --accent:#38BCDD;
+  --accent-2:#7FE0F0;
+  --accent-ink:#9FE8F7;
+  --warn:#E0A253;
+  --warn-bg:#2B2114;
+  --good:#4FC08D;
+  --good-bg:#12281F;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -20px rgba(0,0,0,.9);
+  --glass:rgba(56,188,221,.09);
+  --check:#08161C;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Public Sans","Segoe UI",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2{font-family:"Familjen Grotesk","Public Sans",system-ui,sans-serif;text-wrap:balance;margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.wrap{max-width:1060px;margin:0 auto;padding:28px 20px 64px}
+
+/* ---------- topo ---------- */
+.top{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;color:var(--ink)}
+.brand svg{flex:none;display:block}
+.brand h1{font-size:30px;letter-spacing:-.02em;line-height:1}
+.brand h1 em{font-style:normal;color:var(--accent)}
+.tag{margin:4px 0 0;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+
+.setup{display:flex;flex-wrap:wrap;gap:8px}
+.field{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;box-shadow:var(--shadow)}
+.field span{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;
+  font-size:14px;font-weight:500;color:var(--ink);background:transparent;border:0;padding:0;width:58px;
+}
+.field input[type=date]{width:124px}
+.field select{width:62px;cursor:pointer}
+.field input:focus,.field select:focus{outline:none}
+.field:focus-within{border-color:var(--accent)}
+
+/* ---------- navegação de dia ---------- */
+.daynav{display:flex;align-items:center;gap:10px;margin:22px 0 18px;flex-wrap:wrap}
+.daynav .arrow{
+  width:34px;height:34px;display:grid;place-items:center;background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;line-height:1;
+}
+.daynav .arrow:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.daynav .arrow:disabled{opacity:.35;cursor:not-allowed}
+.daynav .label{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.daynav .dayno{font-family:"Familjen Grotesk",sans-serif;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.daynav .date{font-size:13px;color:var(--muted)}
+.today-btn{margin-left:auto;background:transparent;border:1px dashed var(--line);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--muted)}
+.today-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- placar ---------- */
+.board{display:grid;grid-template-columns:246px 1fr;gap:26px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+
+.gauge{padding:20px 18px}
+.eyebrow{margin:0;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.big{margin:3px 0 0;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:38px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.big i{font-style:normal;font-size:15px;font-weight:400;color:var(--muted);margin-left:4px}
+.calc{margin:7px 0 0;font-size:12px;color:var(--muted)}
+
+.cyl-row{display:flex;gap:12px;margin:18px 0 16px}
+.cyl{
+  position:relative;width:88px;height:300px;flex:none;
+  background:linear-gradient(100deg,var(--surface-2) 0%,var(--surface) 42%,var(--surface-2) 100%);
+  border:2px solid var(--line);border-radius:8px 8px 20px 20px;overflow:hidden;
+}
+.cyl-fill{
+  position:absolute;left:0;right:0;bottom:0;height:0;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));
+  transition:height .55s cubic-bezier(.22,.8,.3,1);
+}
+.cyl-fill::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent-2)}
+.cyl-tick{position:absolute;left:0;height:1px;background:var(--line);width:13px}
+.cyl-tick.major{width:26px}
+.cyl-now{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--warn)}
+.cyl-now::after{
+  content:"agora";position:absolute;right:4px;top:-14px;font-family:"IBM Plex Mono",monospace;
+  font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--warn);
+}
+.cyl-scale{display:flex;flex-direction:column-reverse;justify-content:space-between;padding:2px 0;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.metrics{display:grid;gap:9px;border-top:1px solid var(--line-soft);padding-top:14px}
+.metric{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.metric b{font-family:"IBM Plex Mono",monospace;font-weight:600;font-variant-numeric:tabular-nums}
+.metric span{color:var(--muted)}
+
+.pill{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;padding:7px 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.pill.ok{background:var(--good-bg);color:var(--good)}
+.pill.late{background:var(--warn-bg);color:var(--warn)}
+.pill.done{background:var(--glass);color:var(--accent-ink)}
+
+/* ---------- cronograma ---------- */
+.sched{overflow:hidden}
+.sched-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line-soft)}
+.sched-head h2{font-size:17px;letter-spacing:-.01em}
+.sched-head p{margin:0;font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+
+.slot{
+  display:grid;grid-template-columns:112px 1fr auto;gap:14px;align-items:center;
+  padding:11px 20px;border:0;border-bottom:1px solid var(--line-soft);
+  background:transparent;width:100%;text-align:left;transition:background .15s;
+}
+.slot:last-of-type{border-bottom:0}
+.slot:hover{background:var(--surface-2)}
+.slot .time{font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.slot .mid{display:flex;flex-direction:column;gap:1px}
+.slot .amt{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.slot .cum{font-size:11.5px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.slot .box{
+  width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);flex:none;
+  display:grid;place-items:center;color:transparent;transition:.18s;
+}
+.slot .box svg{width:14px;height:14px}
+.slot:hover .box{border-color:var(--accent)}
+.slot.done .box{background:var(--accent);border-color:var(--accent);color:var(--check)}
+.slot.done .time,.slot.done .amt{opacity:.5;text-decoration:line-through;text-decoration-thickness:1px}
+.slot.now{background:var(--glass);box-shadow:inset 3px 0 0 var(--accent)}
+.slot.now .time{color:var(--accent-ink);font-weight:600}
+.slot.late .amt{color:var(--warn)}
+.slot .flag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);font-weight:600;margin-left:4px}
+.slot.now .flag{color:var(--accent-ink)}
+.slot.future .time,.slot.future .amt{opacity:.7}
+
+.extras{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line-soft);background:var(--surface-2);border-radius:0 0 13px 13px}
+.extras p{margin:0;font-size:12.5px;color:var(--muted);margin-right:auto}
+.extras p b{color:var(--ink)}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-family:"IBM Plex Mono",monospace}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.ghost{border-style:dashed;color:var(--muted)}
+
+/* ---------- fita dos 15 dias ---------- */
+.strip-sec{margin-top:30px}
+.strip-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.strip-head h2{font-size:17px;margin-right:4px}
+.strip-head p{margin:0;font-size:12.5px;color:var(--muted)}
+.strip-head p b{color:var(--ink)}
+.strip-head .sep{color:var(--line)}
+.strip{display:grid;grid-template-columns:repeat(15,1fr);gap:6px}
+.day{
+  background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 4px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.day:hover{border-color:var(--accent)}
+.day.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--glass)}
+.day .bar{position:relative;width:14px;height:52px;background:var(--surface-2);border-radius:4px;overflow:hidden;border:1px solid var(--line-soft)}
+.day .bar i{position:absolute;left:0;right:0;bottom:0;display:block;background:linear-gradient(180deg,var(--accent-2),var(--accent));transition:height .4s}
+.day .n{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.day.hit .n{color:var(--accent-ink);font-weight:600}
+.day.future{opacity:.55}
+
+.foot{margin-top:26px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.foot button{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.foot button:hover{color:var(--warn)}
+
+@media (max-width:840px){
+  .board{grid-template-columns:1fr}
+  .cyl{height:230px}
+  .strip{grid-template-columns:repeat(8,1fr)}
+}
+@media (max-width:460px){
+  .wrap{padding:20px 14px 48px}
+  .slot{grid-template-columns:100px 1fr auto;gap:10px;padding:11px 14px}
+  .sched-head,.extras{padding-left:14px;padding-right:14px}
+  .strip{grid-template-columns:repeat(5,1fr)}
+  .big{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true">
+        <path d="M17 2C17 2 4 17.5 4 26a13 13 0 0 0 26 0C30 17.5 17 2 17 2Z" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".8"/>
+        <path d="M4.6 28.5c3.2 0 3.2-2.2 6.4-2.2s3.2 2.2 6.4 2.2 3.2-2.2 6.4-2.2 3.2 2.2 5.6 2.2A13 13 0 0 1 4.6 28.5Z" fill="var(--accent)"/>
+      </svg>
+      <div>
+        <h1>Hidro<em>15</em></h1>
+        <p class="tag">15 dias &middot; 09:30 &rarr; 00:00</p>
+      </div>
     </div>
-    <div class="controls">
-      <label class="small">Data&nbsp;
-        <input id="date" type="date" />
-      </label>
-      <label class="small">Tipo do dia&nbsp;
-        <select id="dayType">
-          <option value="normal">Normal (sem treino)</option>
-          <option value="musculo">Musculação</option>
-          <option value="nadoMusculo">Natação + Musculação</option>
-        </select>
-      </label>
-      <button id="saveBtn">Salvar</button>
-      <button id="exportBtn">Exportar JSON</button>
+    <div class="setup">
+      <label class="field"><span>peso</span><input id="f-weight" type="number" step="0.1" min="20" max="250" inputmode="decimal"><span>kg</span></label>
+      <label class="field"><span>por kg</span><input id="f-mlkg" type="number" step="1" min="10" max="60" inputmode="numeric"><span>ml</span></label>
+      <label class="field"><span>bloco</span><select id="f-step"><option value="60">1h00</option><option value="90">1h30</option><option value="120">2h00</option></select></label>
+      <label class="field"><span>in&iacute;cio</span><input id="f-start" type="date"></label>
     </div>
   </header>
 
-  <div class="card">
-    <div style="display:flex;gap:12px;align-items:center;">
-      <div class="stat">
-        <div class="small">Consumido</div>
-        <div id="consumed" class="big">0.00 L</div>
-      </div>
-      <div class="stat">
-        <div class="small">Meta</div>
-        <div id="target" class="big">3.00 L</div>
-      </div>
-      <div class="stat">
-        <div class="small">Faltam</div>
-        <div id="left" class="big">3.00 L</div>
-      </div>
-      <div style="margin-left:auto">
-        <div class="small">Legenda</div>
-        <div class="small">Seg/Qua: Nado + Musc. • Ter/Qui/Sex/Sab: Musc.</div>
-      </div>
+  <nav class="daynav">
+    <button class="arrow" id="prev" aria-label="Dia anterior">&#8592;</button>
+    <button class="arrow" id="next" aria-label="Pr&oacute;ximo dia">&#8594;</button>
+    <div class="label">
+      <span class="dayno" id="dayno">Dia 1 de 15</span>
+      <span class="date" id="daydate"></span>
     </div>
+    <button class="today-btn" id="gotoday">ir para hoje</button>
+  </nav>
 
-    <div id="grid" class="grid"></div>
+  <div class="board">
+    <section class="panel gauge">
+      <p class="eyebrow">Meta do dia</p>
+      <p class="big"><span id="goal">0</span><i>ml</i></p>
+      <p class="calc" id="calc"></p>
 
-    <footer>
-      <div class="small">Marque cada hora quando beber a quantidade indicada. O progresso é salvo automaticamente por data.</div>
-      <div>
-        <button id="clearBtn" class="danger">Limpar dia</button>
+      <div class="cyl-row">
+        <div class="cyl" id="cyl">
+          <div class="cyl-fill" id="fill"></div>
+          <div class="cyl-now" id="nowline" hidden></div>
+        </div>
+        <div class="cyl-scale" id="scale"></div>
       </div>
-    </footer>
+
+      <div class="metrics">
+        <div class="metric"><span>Bebido</span><b id="m-drunk">0 ml</b></div>
+        <div class="metric"><span>Falta</span><b id="m-left">0 ml</b></div>
+        <div class="metric"><span>Meta at&eacute; agora</span><b id="m-pace">&mdash;</b></div>
+      </div>
+      <div class="pill ok" id="status">no ritmo</div>
+    </section>
+
+    <section class="panel sched">
+      <div class="sched-head">
+        <h2>Faixas do dia</h2>
+        <p id="sched-sub"></p>
+      </div>
+      <div id="slots"></div>
+      <div class="extras" id="extras">
+        <p>Bebeu fora do plano? <b id="extra-total" class="mono">0 ml</b></p>
+        <button class="chip" data-add="100">+100</button>
+        <button class="chip" data-add="250">+250</button>
+        <button class="chip" data-add="500">+500</button>
+        <button class="chip ghost" data-add="-100">&minus;100</button>
+      </div>
+    </section>
   </div>
+
+  <section class="strip-sec">
+    <div class="strip-head">
+      <h2>Os 15 dias</h2>
+      <p><b id="s-hits" class="mono">0</b>/15 metas batidas</p>
+      <span class="sep">&middot;</span>
+      <p>sequ&ecirc;ncia atual <b id="s-streak" class="mono">0</b></p>
+      <span class="sep">&middot;</span>
+      <p>total bebido <b id="s-total" class="mono">0 L</b></p>
+    </div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <div class="foot">
+    <span>Tudo fica salvo neste navegador.</span>
+    <button id="reset">apagar todo o progresso</button>
+  </div>
+</div>
 
 <script>
 (function(){
-  // Schedules (hora => ml)
-  const SCHEDULES = {
-    normal: {
-      target: 2800, // ml ~2.8 L
-      hours: [
-        {h:'10:00', ml:300},
-        {h:'11:00', ml:150},
-        {h:'12:00', ml:150},
-        {h:'13:00', ml:200},
-        {h:'14:00', ml:200},
-        {h:'15:00', ml:200},
-        {h:'16:00', ml:200},
-        {h:'17:00', ml:200},
-        {h:'18:00', ml:200},
-        {h:'19:00', ml:150},
-        {h:'20:00', ml:150},
-        {h:'21:00', ml:200},
-        {h:'22:00', ml:150},
-        {h:'23:00', ml:150},
-        {h:'00:00', ml:150}
-      ]
-    },
-    musculo: {
-      target: 3000, // ml ~3.0 L
-      hours: [
-        {h:'10:00', ml:300},
-        {h:'11:00', ml:200},
-        {h:'12:00', ml:200},
-        {h:'13:00', ml:250},
-        {h:'14:00', ml:200},
-        {h:'15:00', ml:200},
-        {h:'16:00', ml:200},
-        {h:'17:00', ml:200},
-        {h:'18:00', ml:200},
-        {h:'19:00', ml:350},
-        {h:'20:00', ml:250},
-        {h:'21:00', ml:200},
-        {h:'22:00', ml:150},
-        {h:'23:00', ml:150},
-        {h:'00:00', ml:150}
-      ]
-    },
-    nadoMusculo: {
-      target: 3600, // ml ~3.6 L (range higher)
-      hours: [
-        {h:'10:00', ml:300},
-        {h:'11:00', ml:200},
-        {h:'12:00', ml:200},
-        {h:'13:00', ml:300},
-        {h:'14:00', ml:350},
-        {h:'15:00', ml:350},
-        {h:'16:00', ml:200},
-        {h:'17:00', ml:200},
-        {h:'18:00', ml:200},
-        {h:'19:00', ml:350},
-        {h:'20:00', ml:200},
-        {h:'21:00', ml:200},
-        {h:'22:00', ml:150},
-        {h:'23:00', ml:150},
-        {h:'00:00', ml:150}
-      ]
+  "use strict";
+  var KEY = "hidro15.v1";
+  var START = 570;   // 09:30
+  var END = 1440;    // 00:00
+  var DAYS = 15;
+  var $ = function(s){ return document.querySelector(s); };
+
+  /* ---------- datas ---------- */
+  function pad(n){ return String(n).length < 2 ? "0" + n : String(n); }
+  function iso(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function parseISO(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function addDays(s, n){ var d = parseISO(s); d.setDate(d.getDate() + n); return iso(d); }
+  function diffDays(a, b){ return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+  function todayISO(){ return iso(new Date()); }
+  function longDate(s){
+    var t = parseISO(s).toLocaleDateString("pt-BR", { weekday:"long", day:"2-digit", month:"long" });
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function hhmm(m){ return pad(Math.floor(m/60) % 24) + ":" + pad(m % 60); }
+  function ml(n){ return Math.round(n).toLocaleString("pt-BR") + " ml"; }
+
+  /* ---------- estado ---------- */
+  var S = { weight:58.5, mlkg:35, step:90, start:todayISO(), log:{} };
+  var view = todayISO();
+
+  function load(){
+    try{
+      var o = JSON.parse(localStorage.getItem(KEY) || "null");
+      if(o && typeof o === "object"){
+        if(+o.weight > 0) S.weight = +o.weight;
+        if(+o.mlkg > 0) S.mlkg = +o.mlkg;
+        if([60,90,120].indexOf(+o.step) > -1) S.step = +o.step;
+        if(typeof o.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.start)) S.start = o.start;
+        if(o.log && typeof o.log === "object") S.log = o.log;
+      }
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  }
+  function entry(date){
+    if(!S.log[date]) S.log[date] = { d:[], x:0 };
+    if(!S.log[date].d) S.log[date].d = [];
+    return S.log[date];
+  }
+
+  /* ---------- calculo ---------- */
+  function goal(){ return Math.round(S.weight * S.mlkg / 10) * 10; }
+
+  function slots(){
+    var step = S.step, total = END - START, bounds = [], t = START, i;
+    while(t < END){ bounds.push(t); t += step; }
+    bounds.push(END);
+    var n = bounds.length;
+    // sobra menor que meio bloco entra no bloco anterior
+    if(n > 2 && (END - bounds[n-2]) < step * 0.5) bounds.splice(n-2, 1);
+
+    var g = goal(), out = [], sum = 0;
+    for(i = 0; i < bounds.length - 1; i++){
+      var dur = bounds[i+1] - bounds[i];
+      var amount = (i === bounds.length - 2)
+        ? g - sum
+        : Math.round(g * dur / total / 10) * 10;
+      if(amount < 0) amount = 0;
+      sum += amount;
+      out.push({ from:bounds[i], to:bounds[i+1], amount:amount, cum:sum });
     }
-  };
-
-  const dateInput = document.getElementById('date');
-  const dayTypeEl = document.getElementById('dayType');
-  const grid = document.getElementById('grid');
-  const consumedEl = document.getElementById('consumed');
-  const targetEl = document.getElementById('target');
-  const leftEl = document.getElementById('left');
-  const saveBtn = document.getElementById('saveBtn');
-  const clearBtn = document.getElementById('clearBtn');
-  const exportBtn = document.getElementById('exportBtn');
-
-  // helpers
-  function formatDateISO(d){ return d.toISOString().slice(0,10); }
-  function todayISO(){ return formatDateISO(new Date()); }
-  function getWeekdayName(d){
-    return ['dom','seg','ter','qua','qui','sex','sab'][d.getDay()];
+    return out;
   }
 
-  // map weekday -> default type according to user
-  function defaultTypeForDate(isoDate){
-    const d = new Date(isoDate + 'T12:00:00'); // safe midday
-    const wd = d.getDay();
-    // seg(1) e qua(3) => nado + musculo
-    if(wd === 1 || wd === 3) return 'nadoMusculo';
-    // ter(2), qui(4), sex(5), sab(6) => musculação
-    if(wd === 2 || wd === 4 || wd === 5 || wd === 6) return 'musculo';
-    // dom(0) => normal
-    return 'normal';
+  function nowMin(){ var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function isToday(date){ return date === todayISO(); }
+
+  function drunk(date, list){
+    var e = entry(date), sum = e.x || 0;
+    for(var i = 0; i < list.length; i++) if(e.d[i]) sum += list[i].amount;
+    return Math.max(0, sum);
   }
 
-  // storage keys
-  function keyForDate(iso){ return 'hidracao-'+iso; }
-
-  // build grid for given schedule and persisted state
-  function renderSchedule(isoDate, type){
-    grid.innerHTML = '';
-    const sched = SCHEDULES[type];
-    targetEl.textContent = (sched.target/1000).toFixed(2)+' L';
-    // load saved state
-    const saved = JSON.parse(localStorage.getItem(keyForDate(isoDate)) || '{}');
-    const checked = saved.checked || {};
-    let total = 0;
-    sched.hours.forEach((slot, idx)=>{
-      const id = 'cb-'+idx;
-      const isChecked = !!checked[slot.h];
-      if(isChecked) total += slot.ml;
-      const el = document.createElement('div');
-      el.className = 'hour';
-      el.innerHTML = `
-        <div style="display:flex;align-items:center;gap:8px">
-          <input type="checkbox" id="${id}" data-hour="${slot.h}" ${isChecked ? 'checked' : ''}/>
-          <label for="${id}" style="display:flex;flex-direction:column;cursor:pointer">
-            <span class="time">${slot.h}</span>
-            <span class="qty">${slot.ml} ml</span>
-          </label>
-        </div>
-      `;
-      grid.appendChild(el);
-
-      const cb = el.querySelector('input[type="checkbox"]');
-      cb.addEventListener('change', ()=>{
-        // update localStorage immediately
-        const curr = JSON.parse(localStorage.getItem(keyForDate(isoDate)) || '{}');
-        curr.type = type;
-        curr.checked = curr.checked || {};
-        if(cb.checked) curr.checked[slot.h] = true;
-        else delete curr.checked[slot.h];
-        localStorage.setItem(keyForDate(isoDate), JSON.stringify(curr));
-        updateTotals(isoDate, type);
-      });
-    });
-    // after appended, show totals
-    updateTotals(isoDate, type);
-  }
-
-  function updateTotals(isoDate, type){
-    const sched = SCHEDULES[type];
-    const saved = JSON.parse(localStorage.getItem(keyForDate(isoDate)) || '{}');
-    const checked = saved.checked || {};
-    let total = 0;
-    sched.hours.forEach(slot=>{
-      if(checked[slot.h]) total += slot.ml;
-    });
-    consumedEl.textContent = (total/1000).toFixed(2)+' L';
-    targetEl.textContent = (sched.target/1000).toFixed(2)+' L';
-    const left = Math.max(0, (sched.target - total)/1000);
-    leftEl.textContent = left.toFixed(2)+' L';
-  }
-
-  function saveManual(isoDate, type){
-    // read all checkboxes from DOM
-    const boxes = Array.from(document.querySelectorAll('#grid input[type="checkbox"]'));
-    const checked = {};
-    boxes.forEach(b=>{
-      if(b.checked) checked[b.dataset.hour] = true;
-    });
-    const obj = { type, checked, savedAt: new Date().toISOString() };
-    localStorage.setItem(keyForDate(isoDate), JSON.stringify(obj));
-    updateTotals(isoDate,type);
-    alert('Salvo ✔');
-  }
-
-  function clearDay(isoDate, type){
-    if(!confirm('Limpar os registros desse dia?')) return;
-    localStorage.removeItem(keyForDate(isoDate));
-    // re-render
-    renderSchedule(isoDate, type);
-  }
-
-  function exportJSON(isoDate){
-    const raw = localStorage.getItem(keyForDate(isoDate));
-    const data = raw ? JSON.parse(raw) : { type: defaultTypeForDate(isoDate), checked: {}, exported: true };
-    const blob = new Blob([JSON.stringify({ date: isoDate, data }, null, 2)], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `hidracao-${isoDate}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  // init
-  function init(){
-    const today = todayISO();
-    dateInput.value = today;
-    dateInput.max = '2099-12-31';
-    // set default dayType based on mapping
-    const defaultType = defaultTypeForDate(today);
-    dayTypeEl.value = defaultType;
-    // if there's saved data for today, override type select
-    const saved = JSON.parse(localStorage.getItem(keyForDate(today)) || 'null');
-    if(saved && saved.type) dayTypeEl.value = saved.type;
-    renderSchedule(today, dayTypeEl.value);
-  }
-
-  // events
-  dateInput.addEventListener('change', ()=>{
-    const iso = dateInput.value || todayISO();
-    const saved = JSON.parse(localStorage.getItem(keyForDate(iso)) || 'null');
-    if(saved && saved.type) dayTypeEl.value = saved.type;
-    else dayTypeEl.value = defaultTypeForDate(iso);
-    renderSchedule(iso, dayTypeEl.value);
-  });
-
-  dayTypeEl.addEventListener('change', ()=>{
-    const iso = dateInput.value || todayISO();
-    // persist selected type even if no checkboxes
-    const raw = JSON.parse(localStorage.getItem(keyForDate(iso)) || '{}');
-    raw.type = dayTypeEl.value;
-    localStorage.setItem(keyForDate(iso), JSON.stringify(raw));
-    renderSchedule(iso, dayTypeEl.value);
-  });
-
-  saveBtn.addEventListener('click', ()=>{
-    const iso = dateInput.value || todayISO();
-    saveManual(iso, dayTypeEl.value);
-  });
-  clearBtn.addEventListener('click', ()=>{
-    const iso = dateInput.value || todayISO();
-    clearDay(iso, dayTypeEl.value);
-  });
-  exportBtn.addEventListener('click', ()=>{
-    const iso = dateInput.value || todayISO();
-    exportJSON(iso);
-  });
-
-  // double click on consumed to toggle quick fill (convenience)
-  consumedEl.addEventListener('dblclick', ()=>{
-    const iso = dateInput.value || todayISO();
-    const type = dayTypeEl.value;
-    const sched = SCHEDULES[type];
-    const allChecked = sched.hours.every(s=>{
-      const raw = JSON.parse(localStorage.getItem(keyForDate(iso)) || '{}');
-      return raw.checked && raw.checked[s.h];
-    });
-    if(allChecked){
-      // uncheck all
-      localStorage.removeItem(keyForDate(iso));
-    } else {
-      // check all
-      const obj = { type, checked: {} };
-      sched.hours.forEach(s => obj.checked[s.h] = true);
-      obj.savedAt = new Date().toISOString();
-      localStorage.setItem(keyForDate(iso), JSON.stringify(obj));
+  // meta proporcional ate o instante atual
+  function pace(list){
+    var m = nowMin(), acc = 0, i;
+    if(m < 300) return goal();          // madrugada: o dia ja deveria estar fechado
+    if(m <= START) return 0;
+    for(i = 0; i < list.length; i++){
+      var s = list[i];
+      if(m >= s.to) acc += s.amount;
+      else if(m > s.from) acc += s.amount * (m - s.from) / (s.to - s.from);
     }
-    renderSchedule(iso, type);
+    return Math.round(acc);
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    var list = slots(), g = goal(), date = view;
+    var e = entry(date), today = isToday(date), m = nowMin();
+    var got = drunk(date, list);
+    var idx = diffDays(S.start, date);
+
+    if(document.activeElement !== $("#f-weight")) $("#f-weight").value = S.weight;
+    if(document.activeElement !== $("#f-mlkg")) $("#f-mlkg").value = S.mlkg;
+    $("#f-step").value = S.step;
+    $("#f-start").value = S.start;
+
+    $("#dayno").textContent = "Dia " + (idx + 1) + " de " + DAYS;
+    $("#daydate").textContent = longDate(date) + (today ? "  ·  hoje" : "");
+    $("#prev").disabled = idx <= 0;
+    $("#next").disabled = idx >= DAYS - 1;
+
+    /* proveta */
+    $("#goal").textContent = g.toLocaleString("pt-BR");
+    $("#calc").textContent = String(S.weight).replace(".", ",") + " kg × " + S.mlkg + " ml  ·  " +
+      list.length + " faixas de " + (S.step === 60 ? "1h" : S.step === 90 ? "1h30" : "2h");
+
+    $("#fill").style.height = Math.min(100, g ? got / g * 100 : 0) + "%";
+
+    var cyl = $("#cyl"), old = cyl.querySelectorAll(".cyl-tick"), i;
+    for(i = 0; i < old.length; i++) cyl.removeChild(old[i]);
+    for(i = 0; i < list.length - 1; i++){
+      var tick = document.createElement("div");
+      tick.className = "cyl-tick" + (i % 2 ? "" : " major");
+      tick.style.bottom = (list[i].cum / g * 100) + "%";
+      cyl.appendChild(tick);
+    }
+
+    var p = pace(list), nl = $("#nowline");
+    nl.hidden = !today;
+    if(today) nl.style.bottom = Math.min(100, g ? p / g * 100 : 0) + "%";
+
+    var marks = [0, 0.25, 0.5, 0.75, 1], scale = "";
+    for(i = 0; i < marks.length; i++) scale += "<span>" + Math.round(g * marks[i]).toLocaleString("pt-BR") + "</span>";
+    $("#scale").innerHTML = scale;
+
+    $("#m-drunk").textContent = ml(got);
+    $("#m-left").textContent = got >= g ? "—" : ml(g - got);
+    $("#m-pace").textContent = today ? ml(p) : "—";
+
+    var st = $("#status"), pctTxt = (g ? Math.round(got / g * 100) : 0) + "%";
+    if(g && got >= g){
+      st.className = "pill done";
+      st.textContent = "meta batida · " + pctTxt;
+    }else if(!today){
+      st.className = "pill ok";
+      st.textContent = pctTxt + " do dia";
+    }else if(got + 1 < p){
+      st.className = "pill late";
+      st.textContent = "atrasado " + ml(p - got);
+    }else{
+      st.className = "pill ok";
+      st.textContent = "no ritmo · " + pctTxt;
+    }
+
+    /* cronograma */
+    $("#sched-sub").textContent = hhmm(START) + " – " + hhmm(END);
+    var html = "";
+    for(i = 0; i < list.length; i++){
+      var s = list[i];
+      var done = !!e.d[i];
+      var cur = today && m >= s.from && m < s.to;
+      var late = today && m >= s.to && !done;
+      var future = today && m < s.from;
+      var cls = "slot" + (done ? " done" : "") + (cur ? " now" : "") + (late ? " late" : "") + (future ? " future" : "");
+      var flag = cur ? "<span class=\"flag\">agora</span>" : (late ? "<span class=\"flag\">atrasado</span>" : "");
+      html += "<button class=\"" + cls + "\" data-i=\"" + i + "\">" +
+                "<span class=\"time\">" + hhmm(s.from) + " – " + hhmm(s.to) + "</span>" +
+                "<span class=\"mid\">" +
+                  "<span class=\"amt\">" + s.amount + " ml" + flag + "</span>" +
+                  "<span class=\"cum\">acumulado " + s.cum.toLocaleString("pt-BR") + " ml</span>" +
+                "</span>" +
+                "<span class=\"box\"><svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\">" +
+                  "<path d=\"M3 8.4 6.4 12 13 4.6\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>" +
+                "</svg></span>" +
+              "</button>";
+    }
+    $("#slots").innerHTML = html;
+    $("#extra-total").textContent = ml(e.x || 0);
+
+    renderStrip(list, g);
+  }
+
+  function renderStrip(list, g){
+    var t = todayISO(), hits = 0, streak = 0, total = 0, html = "", i, date, got;
+    for(i = 0; i < DAYS; i++){
+      date = addDays(S.start, i);
+      got = S.log[date] ? drunk(date, list) : 0;
+      var hit = g > 0 && got >= g;
+      var future = diffDays(t, date) > 0;
+      total += got;
+      if(hit) hits++;
+      html += "<button class=\"day" + (hit ? " hit" : "") + (date === view ? " sel" : "") + (future ? " future" : "") + "\"" +
+              " data-date=\"" + date + "\" title=\"" + longDate(date) + " · " + ml(got) + "\">" +
+                "<span class=\"bar\"><i style=\"height:" + Math.min(100, g ? got / g * 100 : 0) + "%\"></i></span>" +
+                "<span class=\"n\">" + (i + 1) + "</span>" +
+              "</button>";
+    }
+    for(i = Math.min(DAYS - 1, diffDays(S.start, t)); i >= 0; i--){
+      date = addDays(S.start, i);
+      if(S.log[date] && g > 0 && drunk(date, list) >= g) streak++;
+      else break;
+    }
+    $("#strip").innerHTML = html;
+    $("#s-hits").textContent = hits;
+    $("#s-streak").textContent = streak;
+    $("#s-total").textContent = (total / 1000).toFixed(1).replace(".", ",") + " L";
+  }
+
+  /* ---------- eventos ---------- */
+  function clampView(){
+    var i = diffDays(S.start, view);
+    if(i < 0) view = S.start;
+    if(i > DAYS - 1) view = addDays(S.start, DAYS - 1);
+  }
+
+  $("#slots").addEventListener("click", function(ev){
+    var b = ev.target.closest(".slot");
+    if(!b) return;
+    var e = entry(view), i = +b.getAttribute("data-i");
+    e.d[i] = !e.d[i];
+    save(); render();
   });
 
-  // on load
-  init();
+  $("#extras").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-add]");
+    if(!b) return;
+    var e = entry(view);
+    e.x = Math.max(0, (e.x || 0) + (+b.getAttribute("data-add")));
+    save(); render();
+  });
+
+  $("#strip").addEventListener("click", function(ev){
+    var b = ev.target.closest(".day");
+    if(!b) return;
+    view = b.getAttribute("data-date");
+    render();
+  });
+
+  $("#prev").addEventListener("click", function(){ view = addDays(view, -1); clampView(); render(); });
+  $("#next").addEventListener("click", function(){ view = addDays(view, 1); clampView(); render(); });
+  $("#gotoday").addEventListener("click", function(){ view = todayISO(); clampView(); render(); });
+
+  $("#f-weight").addEventListener("input", function(){
+    var v = parseFloat(String(this.value).replace(",", "."));
+    if(v >= 20 && v <= 250){ S.weight = Math.round(v * 10) / 10; save(); render(); }
+  });
+  $("#f-mlkg").addEventListener("input", function(){
+    var v = parseInt(this.value, 10);
+    if(v >= 10 && v <= 60){ S.mlkg = v; save(); render(); }
+  });
+  $("#f-step").addEventListener("change", function(){ S.step = +this.value; save(); render(); });
+  $("#f-start").addEventListener("change", function(){
+    if(!this.value) return;
+    S.start = this.value;
+    view = this.value;
+    clampView(); save(); render();
+  });
+
+  $("#reset").addEventListener("click", function(){
+    if(confirm("Apagar o progresso dos 15 dias? O peso e a data de início continuam.")){
+      S.log = {}; save(); render();
+    }
+  });
+
+  load();
+  clampView();
+  render();
+  setInterval(render, 60000); // mantem "agora" e os atrasos atualizados
 })();
 </script>
 </body>
