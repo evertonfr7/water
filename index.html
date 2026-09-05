@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body>
 <title>Hidro 15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,6 +200,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-family:"IBM Plex Mono",monospace}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
 .chip.ghost{border-style:dashed;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--check)}
 
 /* ---------- fita dos 15 dias ---------- */
 .strip-sec{margin-top:30px}
@@ -223,6 +222,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .day.hit .n{color:var(--accent-ink);font-weight:600}
 .day.future{opacity:.55}
 
+/* ---------- lembretes ---------- */
+.remind{
+  margin-top:30px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+}
+.remind h2{font-size:17px;letter-spacing:-.01em}
+.remind p{margin:5px 0 0;font-size:12.5px;color:var(--muted);max-width:56ch}
+.remind-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.remind-actions .chip{padding:7px 14px;font-size:13px}
+
 .foot{margin-top:26px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .foot button{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .foot button:hover{color:var(--warn)}
@@ -231,6 +240,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   .board{grid-template-columns:1fr}
   .cyl{height:230px}
   .strip{grid-template-columns:repeat(8,1fr)}
+  .remind{grid-template-columns:1fr}
+  .remind-actions{justify-content:flex-start}
 }
 @media (max-width:460px){
   .wrap{padding:20px 14px 48px}
@@ -241,6 +252,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="top">
@@ -322,6 +335,17 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="strip" id="strip"></div>
   </section>
 
+  <section class="remind">
+    <div>
+      <h2>Lembretes</h2>
+      <p id="remind-msg"></p>
+    </div>
+    <div class="remind-actions">
+      <button class="chip" id="btn-ics">baixar para o calend&aacute;rio</button>
+      <button class="chip" id="btn-notif" aria-pressed="false">avisar nesta aba</button>
+    </div>
+  </section>
+
   <div class="foot">
     <span>Tudo fica salvo neste navegador.</span>
     <button id="reset">apagar todo o progresso</button>
@@ -352,8 +376,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   function ml(n){ return Math.round(n).toLocaleString("pt-BR") + " ml"; }
 
   /* ---------- estado ---------- */
-  var S = { weight:58.5, mlkg:35, step:90, start:todayISO(), log:{} };
+  var S = { weight:58.5, mlkg:35, step:90, start:todayISO(), log:{}, notif:false, lastNotif:"" };
   var view = todayISO();
+  var notifBroken = false;
 
   function load(){
     try{
@@ -364,6 +389,8 @@ button{font:inherit;color:inherit;cursor:pointer}
         if([60,90,120].indexOf(+o.step) > -1) S.step = +o.step;
         if(typeof o.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.start)) S.start = o.start;
         if(o.log && typeof o.log === "object") S.log = o.log;
+        S.notif = !!o.notif;
+        if(typeof o.lastNotif === "string") S.lastNotif = o.lastNotif;
       }
     }catch(e){}
   }
@@ -420,6 +447,129 @@ button{font:inherit;color:inherit;cursor:pointer}
       else if(m > s.from) acc += s.amount * (m - s.from) / (s.to - s.from);
     }
     return Math.round(acc);
+  }
+
+  /* ---------- lembretes: calendario (.ics) ---------- */
+  function icsEsc(s){
+    return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  }
+  function icsFold(line){
+    if(line.length <= 74) return line;
+    var out = line.slice(0, 74), rest = line.slice(74);
+    while(rest.length > 73){ out += "\r\n " + rest.slice(0, 73); rest = rest.slice(73); }
+    return out + "\r\n " + rest;
+  }
+  function icsLocal(dateStr, min){
+    var d = parseISO(dateStr);
+    return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + "T" + pad(Math.floor(min/60)) + pad(min%60) + "00";
+  }
+  function icsStamp(){
+    var d = new Date();
+    return d.getUTCFullYear() + pad(d.getUTCMonth()+1) + pad(d.getUTCDate()) + "T" +
+           pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + "Z";
+  }
+
+  // Um evento recorrente por faixa (COUNT=15) em vez de um por dia:
+  // 10 eventos no calendario em vez de 150.
+  function buildICS(){
+    var list = slots(), g = goal(), ds = icsStamp(), L = [], i;
+    L.push("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Hidro15//pt-BR//", "CALSCALE:GREGORIAN", "METHOD:PUBLISH");
+    L.push("X-WR-CALNAME:Hidro 15");
+    for(i = 0; i < list.length; i++){
+      var s = list[i];
+      var title = "Beber " + s.amount + " ml de agua";
+      var desc = "Faixa " + hhmm(s.from) + "-" + hhmm(s.to) + ". Acumulado ate aqui: " + s.cum + " ml de " + g + " ml.";
+      L.push("BEGIN:VEVENT");
+      L.push("UID:hidro15-" + S.start + "-" + s.from + "@hidro15.local");
+      L.push("DTSTAMP:" + ds);
+      L.push("DTSTART:" + icsLocal(S.start, s.from));
+      L.push("DURATION:PT10M");
+      L.push("RRULE:FREQ=DAILY;COUNT=" + DAYS);
+      L.push("TRANSP:TRANSPARENT");
+      L.push(icsFold("SUMMARY:" + icsEsc(title)));
+      L.push(icsFold("DESCRIPTION:" + icsEsc(desc)));
+      L.push("BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S", icsFold("DESCRIPTION:" + icsEsc(title)), "END:VALARM");
+      L.push("END:VEVENT");
+    }
+    L.push("END:VCALENDAR");
+    return L.join("\r\n") + "\r\n";
+  }
+
+  function downloadICS(){
+    var blob = new Blob([buildICS()], { type:"text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "hidro15-" + S.start + ".ics";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.parentNode.removeChild(a); }, 1500);
+  }
+
+  /* ---------- lembretes: notificacao da aba ---------- */
+  function hasNotif(){ return typeof window.Notification !== "undefined"; }
+
+  function fire(title, body){
+    try{
+      new Notification(title, { body:body, tag:"hidro15", lang:"pt-BR" });
+      return true;
+    }catch(err){
+      notifBroken = true;   // Chrome no Android exige service worker
+      return false;
+    }
+  }
+
+  function maybeNotify(list){
+    if(!S.notif || !hasNotif() || Notification.permission !== "granted") return;
+    var t = todayISO();
+    if(diffDays(S.start, t) < 0 || diffDays(S.start, t) > DAYS - 1) return;
+    var e = entry(t), m = nowMin(), i;
+    for(i = 0; i < list.length; i++){
+      var s = list[i];
+      if(m >= s.from && m < s.to){
+        if(e.d[i]) return;
+        var key = t + ":" + i;
+        if(S.lastNotif === key) return;
+        S.lastNotif = key;
+        save();
+        fire("Hora da agua: " + s.amount + " ml", hhmm(s.from) + "-" + hhmm(s.to) + " · acumulado " + s.cum + " ml");
+        return;
+      }
+    }
+  }
+
+  // fallback que funciona em qualquer navegador: o titulo da aba
+  function tabTitle(list){
+    var t = todayISO();
+    if(!isToday(view) && view !== t){ /* segue mostrando o dia de hoje */ }
+    var e = entry(t), m = nowMin(), i;
+    for(i = 0; i < list.length; i++){
+      if(m >= list[i].from && m < list[i].to && !e.d[i]){
+        document.title = "• " + list[i].amount + " ml — Hidro 15";
+        return;
+      }
+    }
+    document.title = "Hidro 15";
+  }
+
+  function renderRemind(){
+    var btn = $("#btn-notif"), msg = $("#remind-msg"), on = false, text;
+    if(!hasNotif()){
+      text = "Este navegador não expõe notificações. Use o calendário: o aviso chega mesmo com tudo fechado.";
+      btn.disabled = true;
+    }else if(Notification.permission === "denied"){
+      text = "As notificações estão bloqueadas nas permissões deste site. Libere no cadeado da barra de endereço, ou use o calendário.";
+    }else if(notifBroken){
+      text = "Este navegador não deixa uma página avisar sem service worker — normal no Chrome do Android. O calendário resolve.";
+    }else if(S.notif && Notification.permission === "granted"){
+      on = true;
+      text = "Aviso ligado nesta aba. Só dispara com a aba aberta; se fechar o navegador, quem avisa é o calendário.";
+    }else{
+      text = "No celular, baixe as faixas para o calendário: vira um evento por faixa que se repete pelos 15 dias, com alarme na hora. No computador, o aviso da aba dá conta.";
+    }
+    msg.textContent = text;
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = on ? "parar de avisar" : "avisar nesta aba";
   }
 
   /* ---------- render ---------- */
@@ -508,6 +658,9 @@ button{font:inherit;color:inherit;cursor:pointer}
     $("#extra-total").textContent = ml(e.x || 0);
 
     renderStrip(list, g);
+    maybeNotify(list);
+    tabTitle(list);
+    renderRemind();
   }
 
   function renderStrip(list, g){
@@ -570,6 +723,26 @@ button{font:inherit;color:inherit;cursor:pointer}
   $("#next").addEventListener("click", function(){ view = addDays(view, 1); clampView(); render(); });
   $("#gotoday").addEventListener("click", function(){ view = todayISO(); clampView(); render(); });
 
+  $("#btn-ics").addEventListener("click", downloadICS);
+
+  $("#btn-notif").addEventListener("click", function(){
+    if(!hasNotif()) return;
+    if(S.notif){ S.notif = false; save(); renderRemind(); return; }
+    if(Notification.permission === "granted"){
+      S.notif = true; save();
+      fire("Hidro 15", "Pronto. Vou avisar quando cada faixa começar.");
+      renderRemind();
+      return;
+    }
+    if(Notification.permission === "denied"){ renderRemind(); return; }
+    Notification.requestPermission().then(function(p){
+      S.notif = (p === "granted");
+      save();
+      if(S.notif) fire("Hidro 15", "Pronto. Vou avisar quando cada faixa começar.");
+      renderRemind();
+    });
+  });
+
   $("#f-weight").addEventListener("input", function(){
     var v = parseFloat(String(this.value).replace(",", "."));
     if(v >= 20 && v <= 250){ S.weight = Math.round(v * 10) / 10; save(); render(); }
@@ -588,14 +761,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   $("#reset").addEventListener("click", function(){
     if(confirm("Apagar o progresso dos 15 dias? O peso e a data de início continuam.")){
-      S.log = {}; save(); render();
+      S.log = {}; S.lastNotif = ""; save(); render();
     }
   });
 
   load();
   clampView();
   render();
-  setInterval(render, 60000); // mantem "agora" e os atrasos atualizados
+  setInterval(render, 60000); // mantem "agora", os atrasos e os avisos atualizados
 })();
 </script>
 </body>
