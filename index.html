@@ -235,6 +235,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .foot{margin-top:26px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .foot button{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .foot button:hover{color:var(--warn)}
+.foot .field{padding:5px 10px;box-shadow:none}
+.foot .field select{width:auto;max-width:200px;font-family:"Public Sans",system-ui,sans-serif;font-size:13px}
 
 @media (max-width:840px){
   .board{grid-template-columns:1fr}
@@ -348,6 +350,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <div class="foot">
     <span>Tudo fica salvo neste navegador.</span>
+    <label class="field">
+      <span>recome&ccedil;ar os 15 dias</span>
+      <select id="restart">
+        <option value="">escolha um dia</option>
+        <option value="today">a partir de hoje</option>
+        <option value="view">a partir do dia aberto</option>
+      </select>
+    </label>
     <button id="reset">apagar todo o progresso</button>
   </div>
 </div>
@@ -695,6 +705,26 @@ button{font:inherit;color:inherit;cursor:pointer}
     if(i < 0) view = S.start;
     if(i > DAYS - 1) view = addDays(S.start, DAYS - 1);
   }
+
+  // recomeça a contagem: o dia escolhido vira o Dia 1 e o histórico é zerado
+  function restartOn(date){
+    S.start = date;
+    S.log = {};
+    S.lastNotif = "";
+    view = date;
+    clampView();
+    save();
+    render();
+  }
+
+  $("#restart").addEventListener("change", function(){
+    var mode = this.value, date;
+    this.value = "";
+    if(!mode) return;
+    date = (mode === "view") ? view : todayISO();
+    if(!confirm("O Dia 1 passa a ser " + longDate(date) + " e todo o progresso é apagado. Recomeçar?")) return;
+    restartOn(date);
+  });
 
   $("#slots").addEventListener("click", function(ev){
     var b = ev.target.closest(".slot");
